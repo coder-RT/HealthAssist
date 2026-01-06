@@ -1,0 +1,373 @@
+// HealthAssist Database Schema
+// This is a SEPARATE database from MedIntel
+// MedIntel access is READ-ONLY via a separate connection
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// User Management
+// ============================================
+
+model User {
+  id              String    @id @default(uuid())
+  whatsappId      String    @unique  // whatsapp:+91XXXXXXXXXX
+  phone           String?
+  name            String?
+  language        String    @default("en")
+  timezone        String    @default("Asia/Kolkata")
+  
+  // Privacy & Consent
+  consentGiven    Boolean   @default(false)
+  consentDate     DateTime?
+  marketingOptIn  Boolean   @default(false)
+  
+  // Status
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastActiveAt    DateTime  @default(now())
+  
+  // Relations
+  reminders       Reminder[]
+  conversations   Conversation[]
+  medicineRequests MedicineRequest[]
+  labBookings     LabBooking[]
+  auditLogs       AuditLog[]
+
+  @@index([whatsappId])
+  @@index([phone])
+}
+
+// ============================================
+// Reminders (Phase 1)
+// ============================================
+
+model Reminder {
+  id              String    @id @default(uuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  
+  medicineName    String
+  medicineId      String?   // Reference to MedIntel medicine (read-only)
+  
+  // Schedule
+  reminderTime    String    // HH:MM format
+  frequency       ReminderFrequency @default(DAILY)
+  daysOfWeek      Int[]     // 0=Sun, 1=Mon, ... 6=Sat (for WEEKLY)
+  
+  // Status
+  status          ReminderStatus @default(ACTIVE)
+  nextDispatchAt  DateTime?
+  lastDispatchAt  DateTime?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Dispatch history
+  dispatches      ReminderDispatch[]
+
+  @@index([userId])
+  @@index([nextDispatchAt])
+  @@index([status])
+}
+
+enum ReminderFrequency {
+  ONCE
+  DAILY
+  WEEKLY
+  CUSTOM
+}
+
+enum ReminderStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  COMPLETED
+}
+
+model ReminderDispatch {
+  id          String    @id @default(uuid())
+  reminderId  String
+  reminder    Reminder  @relation(fields: [reminderId], references: [id])
+  
+  scheduledAt DateTime
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  
+  status      DispatchStatus @default(PENDING)
+  twilioSid   String?
+  error       String?
+  
+  createdAt   DateTime  @default(now())
+
+  @@index([reminderId])
+  @@index([status])
+  @@index([scheduledAt])
+}
+
+enum DispatchStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+  SKIPPED
+}
+
+// ============================================
+// Conversations & Audit (Compliance)
+// ============================================
+
+model Conversation {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  
+  sessionId   String    // Correlation ID for the session
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  messages    Message[]
+
+  @@index([userId])
+  @@index([sessionId])
+}
+
+model Message {
+  id              String    @id @default(uuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id])
+  
+  direction       MessageDirection
+  content         String
+  intent          Intent?
+  intentConfidence Float?
+  
+  // Metadata
+  medicineId      String?   // If related to a medicine lookup
+  twilioSid       String?
+  
+  createdAt       DateTime  @default(now())
+  
+  @@index([conversationId])
+  @@index([intent])
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum Intent {
+  FACT_LOOKUP
+  EXPLANATION
+  REMINDER
+  SAFETY
+  OUT_OF_SCOPE
+  GREETING
+  UNKNOWN
+}
+
+// ============================================
+// Clinics (Phase 2)
+// ============================================
+
+model Clinic {
+  id              String    @id @default(uuid())
+  
+  // Basic Info
+  name            String
+  licenseNumber   String    @unique
+  phone           String
+  email           String?
+  
+  // Location
+  address         String
+  city            String
+  state           String
+  pincode         String
+  latitude        Float?
+  longitude       Float?
+  
+  // Services
+  services        String[]  // ['medicine_fulfillment', 'consultation']
+  operatingHours  Json?     // { "mon": "9:00-18:00", ... }
+  
+  // Verification
+  status          ClinicStatus @default(PENDING)
+  verifiedAt      DateTime?
+  verifiedBy      String?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  requests        MedicineRequest[]
+
+  @@index([city])
+  @@index([status])
+  @@index([pincode])
+}
+
+enum ClinicStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+  REJECTED
+}
+
+model MedicineRequest {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  
+  clinicId    String?
+  clinic      Clinic?   @relation(fields: [clinicId], references: [id])
+  
+  // Request Details
+  medicineName    String
+  medicineId      String?   // MedIntel reference
+  quantity        Int       @default(1)
+  notes           String?
+  
+  // Status
+  status          RequestStatus @default(PENDING)
+  
+  // Timestamps
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  respondedAt     DateTime?
+  
+  @@index([userId])
+  @@index([clinicId])
+  @@index([status])
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  FULFILLED
+  CANCELLED
+}
+
+// ============================================
+// Diagnostic Labs (Phase 3)
+// ============================================
+
+model Lab {
+  id              String    @id @default(uuid())
+  
+  // Basic Info
+  name            String
+  licenseNumber   String    @unique
+  phone           String
+  email           String?
+  
+  // Location
+  address         String
+  city            String
+  state           String
+  pincode         String
+  latitude        Float?
+  longitude       Float?
+  serviceRadiusKm Int       @default(10)
+  
+  // Services
+  testsOffered    String[]
+  homeCollection  Boolean   @default(true)
+  
+  // Verification
+  status          LabStatus @default(PENDING)
+  verifiedAt      DateTime?
+  verifiedBy      String?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  bookings        LabBooking[]
+
+  @@index([city])
+  @@index([status])
+  @@index([pincode])
+}
+
+enum LabStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+  REJECTED
+}
+
+model LabBooking {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  
+  labId       String
+  lab         Lab       @relation(fields: [labId], references: [id])
+  
+  // Booking Details
+  testName        String
+  scheduledDate   DateTime
+  scheduledSlot   String?   // "9:00-10:00"
+  homeCollection  Boolean   @default(true)
+  address         String?
+  
+  // Status
+  status          BookingStatus @default(PENDING)
+  
+  // Timestamps
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  confirmedAt     DateTime?
+  completedAt     DateTime?
+  
+  @@index([userId])
+  @@index([labId])
+  @@index([status])
+  @@index([scheduledDate])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+// ============================================
+// Audit Log (Compliance)
+// ============================================
+
+model AuditLog {
+  id          String    @id @default(uuid())
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id])
+  
+  action      String    // 'medicine_lookup', 'reminder_set', etc.
+  resource    String    // 'medicine', 'reminder', etc.
+  resourceId  String?
+  
+  // Request details
+  ipAddress   String?
+  userAgent   String?
+  
+  // Data (encrypted in production)
+  metadata    Json?
+  
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
