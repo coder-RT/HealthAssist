@@ -10,6 +10,7 @@ export type Intent =
   | 'FACT_LOOKUP'
   | 'EXPLANATION'
   | 'REMINDER'
+  | 'SYMPTOM_LOG'
   | 'SAFETY'
   | 'OUT_OF_SCOPE'
   | 'GREETING'
@@ -22,6 +23,9 @@ export interface IntentClassification {
     medicineName?: string;
     time?: string;
     frequency?: string;
+    symptomType?: string;
+    symptomValue?: number;
+    symptomValue2?: number;
   };
 }
 

@@ -11,10 +11,11 @@ import twilio from 'twilio';
 import { v4 as uuidv4 } from 'uuid';
 import { PrismaClient } from '@prisma/client';
 import { WhatsAppIncomingMessage, WhatsAppOutgoingMessage, Intent } from '../../types';
-import { classifyIntent } from '../intent/classifier';
+import { classifyIntent, extractSymptomFromMessage } from '../intent/classifier';
 import { generateResponse, formatReminderConfirmation } from '../llm/response-generator';
 import { searchMedicinesByName, getMedicineByName, getRagContext } from '../medicine/medintel-client';
 import { createReminder, parseReminderRequest } from '../reminder/service';
+import { getSymptomTypeByName, logSymptom, getSymptomInsight } from '../symptom/service';
 import { logger } from '../../utils/logger';
 
 // ============================================
@@ -112,6 +113,12 @@ export async function handleIncomingMessage(
     // Handle reminder intent specially
     if (classification.intent === 'REMINDER') {
       responseText = await handleReminderIntent(
+        user.id,
+        message.body,
+        classification.entities
+      );
+    } else if (classification.intent === 'SYMPTOM_LOG') {
+      responseText = await handleSymptomLogIntent(
         user.id,
         message.body,
         classification.entities
@@ -307,6 +314,99 @@ Example: "Remind me to take Ecosprin at 9 PM daily"`;
     logger.error('Error creating reminder', { error: (error as Error).message });
     return `I couldn't set your reminder. Please try again with format:
 "Remind me to take [medicine name] at [time]"`;
+  }
+}
+
+// ============================================
+// Symptom Log Intent Handler
+// ============================================
+
+async function handleSymptomLogIntent(
+  userId: string,
+  message: string,
+  entities?: { symptomType?: string; symptomValue?: number; symptomValue2?: number }
+): Promise<string> {
+  try {
+    // Extract symptom info if not in entities
+    const extracted = entities?.symptomType 
+      ? entities 
+      : extractSymptomFromMessage(message);
+    
+    if (!extracted.symptomType) {
+      return `I couldn't identify the symptom. Please try again with format:
+• "log fever 101.5"
+• "my temperature is 99.2"
+• "BP 120/80"
+• "headache 7/10"
+
+Or tell me what symptom you want to log.`;
+    }
+    
+    if (extracted.symptomValue === undefined) {
+      return `What's the value for your ${extracted.symptomType.replace('_', ' ')}?
+
+Examples:
+• Temperature: "log fever 101.5"
+• Blood Pressure: "BP 120/80"
+• Severity (1-10): "headache 7/10"`;
+    }
+    
+    // Find the symptom type
+    const symptomType = await getSymptomTypeByName(extracted.symptomType, userId);
+    
+    if (!symptomType) {
+      return `I don't recognize "${extracted.symptomType}" as a symptom type.
+
+Available symptoms: temperature, blood pressure, heart rate, oxygen level, headache, body pain, cough, fatigue, nausea, dizziness.
+
+You can also create custom symptoms in the web dashboard.`;
+    }
+    
+    // Log the symptom
+    const log = await logSymptom({
+      userId,
+      symptomTypeId: symptomType.id,
+      value: extracted.symptomValue,
+      value2: extracted.symptomValue2,
+    });
+    
+    // Format the response
+    let response = `✅ Logged: ${symptomType.displayName}`;
+    
+    if (symptomType.name === 'blood_pressure' && extracted.symptomValue2) {
+      response += ` ${extracted.symptomValue}/${extracted.symptomValue2} ${symptomType.unit || ''}`;
+    } else {
+      response += ` ${extracted.symptomValue}${symptomType.unit ? ` ${symptomType.unit}` : '/10'}`;
+    }
+    
+    response += `\n📅 ${new Date().toLocaleString('en-IN', { 
+      dateStyle: 'medium', 
+      timeStyle: 'short',
+      timeZone: 'Asia/Kolkata'
+    })}`;
+    
+    // Get insight if available
+    const insight = await getSymptomInsight(userId, symptomType.id);
+    if (insight) {
+      const icon = insight.severity === 'alert' ? '🚨' : insight.severity === 'warning' ? '⚠️' : 'ℹ️';
+      response += `\n\n${icon} ${insight.message}`;
+    }
+    
+    response += `\n\n_View your symptom history and charts at healthassist.in/symptoms_`;
+    
+    return response;
+  } catch (error) {
+    const errorMessage = (error as Error).message;
+    logger.error('Error logging symptom', { error: errorMessage });
+    
+    if (errorMessage.includes('Value must be')) {
+      return `⚠️ ${errorMessage}. Please check your value and try again.`;
+    }
+    
+    return `I couldn't log your symptom. Please try again with format:
+"log [symptom] [value]"
+
+Example: "log fever 101.5" or "BP 120/80"`;
   }
 }
 

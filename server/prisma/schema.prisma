@@ -40,6 +40,9 @@ model User {
   medicineRequests MedicineRequest[]
   labBookings     LabBooking[]
   auditLogs       AuditLog[]
+  symptomTypes    SymptomType[]
+  symptomLogs     SymptomLog[]
+  foodLogs        FoodLog[]
 
   @@index([whatsappId])
   @@index([phone])
@@ -170,6 +173,7 @@ enum Intent {
   EXPLANATION
   REMINDER
   SAFETY
+  SYMPTOM_LOG
   OUT_OF_SCOPE
   GREETING
   UNKNOWN
@@ -370,4 +374,114 @@ model AuditLog {
   @@index([userId])
   @@index([action])
   @@index([createdAt])
+}
+
+// ============================================
+// Symptom Tracking
+// ============================================
+
+model SymptomType {
+  id          String          @id @default(cuid())
+  name        String          // "fever", "headache", "blood_pressure"
+  displayName String          // "Temperature", "Headache", "Blood Pressure"
+  category    SymptomCategory
+  unit        String?         // "°F", "mmHg", "bpm", null for severity-based
+  minValue    Float?          // For validation
+  maxValue    Float?
+  isBuiltIn   Boolean         @default(false)  // System-provided vs user-created
+  userId      String?         // null for built-in, user ID for custom
+  user        User?           @relation(fields: [userId], references: [id])
+  logs        SymptomLog[]
+  createdAt   DateTime        @default(now())
+
+  @@unique([name, userId])  // Same name allowed for different users
+  @@index([category])
+  @@index([isBuiltIn])
+}
+
+model SymptomLog {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  symptomTypeId String
+  symptomType   SymptomType @relation(fields: [symptomTypeId], references: [id])
+  value         Float       // Temperature, BP systolic, or severity 1-10
+  value2        Float?      // For BP diastolic, or secondary reading
+  note          String?     // Optional notes
+  recordedAt    DateTime    @default(now())  // When symptom occurred
+  createdAt     DateTime    @default(now())  // When logged
+
+  @@index([userId])
+  @@index([symptomTypeId])
+  @@index([recordedAt])
+}
+
+enum SymptomCategory {
+  VITAL        // Temperature, BP, Heart Rate, SpO2
+  PAIN         // Headache, Body Pain, Chest Pain
+  RESPIRATORY  // Cough, Breathing Difficulty
+  DIGESTIVE    // Nausea, Vomiting
+  GENERAL      // Fatigue, Dizziness
+  CUSTOM       // User-defined
+}
+
+// ============================================
+// Food & Lifestyle Tracking
+// ============================================
+
+model FoodLog {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  
+  mealType      MealType
+  foodItems     String[]    // Array of food items
+  foodCategory  FoodCategory[]  // Multiple categories possible
+  portionSize   PortionSize @default(MEDIUM)
+  calories      Int?        // Optional estimated calories
+  
+  // Health indicators
+  waterIntake   Int?        // ml of water with meal
+  isHealthy     Boolean?    // User's self-assessment
+  
+  note          String?
+  recordedAt    DateTime    @default(now())
+  createdAt     DateTime    @default(now())
+
+  @@index([userId])
+  @@index([recordedAt])
+  @@index([mealType])
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+  BEVERAGE
+}
+
+enum FoodCategory {
+  VEGETABLES
+  FRUITS
+  GRAINS
+  PROTEIN
+  DAIRY
+  FAST_FOOD
+  FRIED
+  SUGARY
+  SALAD
+  SOUP
+  BEVERAGE_HEALTHY   // Water, juice, smoothie
+  BEVERAGE_UNHEALTHY // Soda, alcohol
+  HOME_COOKED
+  RESTAURANT
+  PROCESSED
+}
+
+enum PortionSize {
+  SMALL
+  MEDIUM
+  LARGE
+  EXTRA_LARGE
 }

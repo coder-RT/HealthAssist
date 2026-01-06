@@ -182,20 +182,93 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-lg border-b border-slate-200 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold text-lg">H</span>
+      {/* Premium Header */}
+      <header className="bg-white/70 backdrop-blur-xl border-b border-slate-100 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 md:px-6">
+          <div className="flex items-center justify-between h-16 md:h-18">
+            {/* Logo */}
+            <a href="#" className="flex items-center gap-2.5 group">
+              <div className="relative w-10 h-10">
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg shadow-blue-500/25 group-hover:shadow-blue-500/40 transition-shadow"></div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-white font-bold text-lg tracking-tight">H</span>
+                </div>
+              </div>
+              <div className="flex flex-col">
+                <span className="font-semibold text-lg text-slate-800 leading-tight tracking-tight">HealthAssist</span>
+                <span className="text-[10px] text-slate-400 font-medium tracking-wider uppercase hidden sm:block">WhatsApp Health</span>
+              </div>
+            </a>
+            
+            {/* Navigation - Desktop */}
+            <nav className="hidden md:flex items-center">
+              <div className="flex items-center bg-slate-100/80 rounded-full p-1">
+                <a href="#" className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full shadow-sm">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                  </svg>
+                  Dashboard
+                </a>
+                <a href="#" className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-full hover:bg-white/60 transition-all">
+                  <BellIcon className="w-4 h-4" />
+                  Reminders
+                </a>
+                <a href="/symptoms" className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-full hover:bg-white/60 transition-all">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                  Symptoms
+                </a>
+                <a href="/lifestyle" className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-full hover:bg-white/60 transition-all">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                  Lifestyle
+                </a>
+                <a href="/reports" className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-full hover:bg-white/60 transition-all">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Reports
+                </a>
+                <a href="#" className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-full hover:bg-white/60 transition-all">
+                  <BuildingStorefrontIcon className="w-4 h-4" />
+                  Clinics
+                </a>
+              </div>
+            </nav>
+            
+            {/* Right Side Actions */}
+            <div className="flex items-center gap-3">
+              {/* Search Icon - Mobile */}
+              <button 
+                onClick={() => document.getElementById('search-section')?.scrollIntoView({ behavior: 'smooth' })}
+                className="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+              >
+                <MagnifyingGlassIcon className="w-5 h-5" />
+              </button>
+              
+              {/* WhatsApp CTA */}
+              <a
+                href="https://wa.me/14155238886?text=Hi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium rounded-full shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all"
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                <span className="hidden lg:inline">Chat Now</span>
+              </a>
+              
+              {/* Mobile Menu Button */}
+              <button className="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
             </div>
-            <span className="font-semibold text-xl text-slate-800">HealthAssist</span>
           </div>
-          <nav className="flex items-center gap-4">
-            <a href="#" className="text-slate-600 hover:text-blue-600 transition">Dashboard</a>
-            <a href="#" className="text-slate-600 hover:text-blue-600 transition">Reminders</a>
-            <a href="#" className="text-slate-600 hover:text-blue-600 transition">Clinics</a>
-          </nav>
         </div>
       </header>
 
@@ -215,7 +288,7 @@ export default function Home() {
                 </span>
               </h1>
               <p className="text-lg text-slate-600 mb-8 max-w-lg mx-auto md:mx-0">
-                Get instant medicine information, set reminders, and connect with healthcare providers — all through WhatsApp.
+                Track vitals, log meals, get medicine info, and see health insights — all through WhatsApp. Your complete health companion.
               </p>
               
               {/* CTA Buttons */}
@@ -331,45 +404,83 @@ export default function Home() {
                       </div>
                     </div>
                     
-                    {/* Chat Messages */}
-                    <div className="bg-[#e5ded8] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCI+CjxyZWN0IHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iI2U1ZGVkOCI+PC9yZWN0Pgo8Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIxLjUiIGZpbGw9IiNkNWNlYzgiIG9wYWNpdHk9IjAuNSI+PC9jaXJjbGU+Cjwvc3ZnPg==')] p-4 min-h-[320px] md:min-h-[380px] space-y-3">
-                      {/* User Message */}
-                      <div className="flex justify-end">
-                        <div className="bg-emerald-100 rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] shadow-sm">
-                          <p className="text-sm text-slate-800">Tell me about Paracetamol</p>
-                          <p className="text-[10px] text-slate-500 text-right mt-1">9:40 AM</p>
-                        </div>
-                      </div>
+                    {/* Chat Messages - Showcase All Features */}
+                    <div className="bg-[#e5ded8] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCI+CjxyZWN0IHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iI2U1ZGVkOCI+PC9yZWN0Pgo8Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIxLjUiIGZpbGw9IiNkNWNlYzgiIG9wYWNpdHk9IjAuNSI+PC9jaXJjbGU+Cjwvc3ZnPg==')] p-3 min-h-[320px] md:min-h-[380px] space-y-2 overflow-hidden">
                       
-                      {/* Bot Response */}
+                      {/* Reminder notification - prominent at top */}
                       <div className="flex justify-start">
-                        <div className="bg-white rounded-2xl rounded-tl-sm px-3 py-2 max-w-[90%] shadow-sm">
-                          <p className="text-sm text-slate-800 leading-relaxed">
-                            <span className="font-semibold text-blue-600">Paracetamol</span> is a common pain reliever and fever reducer. It's used for headaches, muscle aches, and cold symptoms.
-                          </p>
-                          <div className="mt-2 p-2 bg-amber-50 rounded-lg border-l-2 border-amber-400">
-                            <p className="text-xs text-amber-800">⚠️ Always consult a doctor for proper dosage</p>
+                        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl rounded-tl-sm px-3 py-2 max-w-[90%] shadow-md">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-sm">⏰</span>
+                            <span className="text-xs font-semibold text-amber-800">Medicine Reminder</span>
                           </div>
-                          <p className="text-[10px] text-slate-500 text-right mt-1">9:40 AM</p>
-                        </div>
-                      </div>
-                      
-                      {/* User Follow-up */}
-                      <div className="flex justify-end">
-                        <div className="bg-emerald-100 rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] shadow-sm">
-                          <p className="text-sm text-slate-800">Set a reminder for 8 AM</p>
-                          <p className="text-[10px] text-slate-500 text-right mt-1">9:41 AM</p>
-                        </div>
-                      </div>
-                      
-                      {/* Bot Confirmation */}
-                      <div className="flex justify-start">
-                        <div className="bg-white rounded-2xl rounded-tl-sm px-3 py-2 max-w-[90%] shadow-sm">
-                          <p className="text-sm text-slate-800">
-                            ✅ <span className="font-medium">Reminder set!</span><br/>
-                            I'll remind you about Paracetamol daily at 8:00 AM.
+                          <p className="text-xs text-slate-800">
+                            Time to take <span className="font-medium text-blue-600">Metformin 500mg</span>
                           </p>
-                          <p className="text-[10px] text-slate-500 text-right mt-1">9:41 AM</p>
+                          <div className="mt-1.5 flex gap-2">
+                            <span className="text-[9px] bg-emerald-500 text-white px-2 py-0.5 rounded-full font-medium">✓ Taken</span>
+                            <span className="text-[9px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">Snooze 30m</span>
+                          </div>
+                          <p className="text-[9px] text-slate-500 text-right mt-1">8:00 AM</p>
+                        </div>
+                      </div>
+
+                      {/* User confirms taken */}
+                      <div className="flex justify-end">
+                        <div className="bg-emerald-100 rounded-2xl rounded-tr-sm px-3 py-1.5 max-w-[80%] shadow-sm">
+                          <p className="text-xs text-slate-800">Taken ✓</p>
+                          <p className="text-[9px] text-slate-500 text-right">8:02 AM</p>
+                        </div>
+                      </div>
+
+                      {/* User logs BP */}
+                      <div className="flex justify-end">
+                        <div className="bg-emerald-100 rounded-2xl rounded-tr-sm px-3 py-1.5 max-w-[80%] shadow-sm">
+                          <p className="text-xs text-slate-800">Log BP 128/82</p>
+                          <p className="text-[9px] text-slate-500 text-right">8:30 AM</p>
+                        </div>
+                      </div>
+                      
+                      {/* Bot confirms BP */}
+                      <div className="flex justify-start">
+                        <div className="bg-white rounded-2xl rounded-tl-sm px-3 py-1.5 max-w-[85%] shadow-sm">
+                          <p className="text-xs text-slate-800">
+                            ❤️ <span className="font-medium text-indigo-600">BP Logged!</span> 128/82 mmHg
+                          </p>
+                          <p className="text-[9px] text-emerald-600 mt-0.5">Normal range ✓</p>
+                          <p className="text-[9px] text-slate-500 text-right">8:30 AM</p>
+                        </div>
+                      </div>
+
+                      {/* User logs food */}
+                      <div className="flex justify-end">
+                        <div className="bg-emerald-100 rounded-2xl rounded-tr-sm px-3 py-1.5 max-w-[80%] shadow-sm">
+                          <p className="text-xs text-slate-800">Lunch: dal, roti, salad</p>
+                          <p className="text-[9px] text-slate-500 text-right">1:15 PM</p>
+                        </div>
+                      </div>
+                      
+                      {/* Bot confirms food */}
+                      <div className="flex justify-start">
+                        <div className="bg-white rounded-2xl rounded-tl-sm px-3 py-1.5 max-w-[85%] shadow-sm">
+                          <p className="text-xs text-slate-800">
+                            🥗 <span className="font-medium text-emerald-600">Lunch logged!</span>
+                          </p>
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded">Protein</span>
+                            <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded">Grains</span>
+                            <span className="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">Salad</span>
+                          </div>
+                          <p className="text-[9px] text-slate-500 text-right">1:15 PM</p>
+                        </div>
+                      </div>
+
+                      {/* Bot shows weekly insight */}
+                      <div className="flex justify-start">
+                        <div className="bg-white rounded-2xl rounded-tl-sm px-3 py-2 max-w-[90%] shadow-sm border-l-2 border-purple-400">
+                          <p className="text-xs font-medium text-purple-700 mb-1">📊 Weekly Insight</p>
+                          <p className="text-[10px] text-slate-700">Your BP averages <span className="font-medium">5 mmHg lower</span> on days with home-cooked meals!</p>
+                          <p className="text-[9px] text-slate-500 text-right mt-1">6:00 PM</p>
                         </div>
                       </div>
                     </div>
@@ -663,8 +774,47 @@ export default function Home() {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-4 gap-6">
-            {/* Medicine Info - Blue (Trust/Information) */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Symptom Tracking - Indigo */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-indigo-200 transition group">
+              <div className="w-14 h-14 bg-indigo-50 group-hover:bg-indigo-100 rounded-2xl flex items-center justify-center mb-4 transition">
+                <svg className="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+              </div>
+              <h3 className="font-semibold text-lg text-slate-800 mb-2">Vital Tracking</h3>
+              <p className="text-slate-600 text-sm">
+                Log BP, heart rate, temperature and track trends over time with charts.
+              </p>
+            </div>
+
+            {/* Food & Lifestyle - Emerald */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-emerald-200 transition group">
+              <div className="w-14 h-14 bg-emerald-50 group-hover:bg-emerald-100 rounded-2xl flex items-center justify-center mb-4 transition">
+                <svg className="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+              <h3 className="font-semibold text-lg text-slate-800 mb-2">Food Logging</h3>
+              <p className="text-slate-600 text-sm">
+                Track meals, portions, and eating habits to see how diet affects health.
+              </p>
+            </div>
+
+            {/* Health Reports - Purple */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-purple-200 transition group">
+              <div className="w-14 h-14 bg-purple-50 group-hover:bg-purple-100 rounded-2xl flex items-center justify-center mb-4 transition">
+                <svg className="w-7 h-7 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <h3 className="font-semibold text-lg text-slate-800 mb-2">Health Reports</h3>
+              <p className="text-slate-600 text-sm">
+                Weekly summaries with insights on correlations between diet and vitals.
+              </p>
+            </div>
+
+            {/* Medicine Info - Blue */}
             <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-blue-200 transition group">
               <div className="w-14 h-14 bg-blue-50 group-hover:bg-blue-100 rounded-2xl flex items-center justify-center mb-4 transition">
                 <BeakerIcon className="w-7 h-7 text-blue-600" />
@@ -674,11 +824,14 @@ export default function Home() {
                 Instant access to verified medicine details, uses, and compositions.
               </p>
             </div>
+          </div>
 
-            {/* Reminders - Indigo (Reliability) */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-indigo-200 transition group">
-              <div className="w-14 h-14 bg-indigo-50 group-hover:bg-indigo-100 rounded-2xl flex items-center justify-center mb-4 transition">
-                <BellIcon className="w-7 h-7 text-indigo-600" />
+          {/* Second Row - Additional Features */}
+          <div className="grid md:grid-cols-3 gap-6 mt-6">
+            {/* Reminders - Amber */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-amber-200 transition group">
+              <div className="w-14 h-14 bg-amber-50 group-hover:bg-amber-100 rounded-2xl flex items-center justify-center mb-4 transition">
+                <BellIcon className="w-7 h-7 text-amber-600" />
               </div>
               <h3 className="font-semibold text-lg text-slate-800 mb-2">Smart Reminders</h3>
               <p className="text-slate-600 text-sm">
@@ -686,23 +839,23 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Safety - Emerald (Health/Safety) */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-emerald-200 transition group">
-              <div className="w-14 h-14 bg-emerald-50 group-hover:bg-emerald-100 rounded-2xl flex items-center justify-center mb-4 transition">
-                <svg className="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            {/* Timeline - Teal */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-teal-200 transition group">
+              <div className="w-14 h-14 bg-teal-50 group-hover:bg-teal-100 rounded-2xl flex items-center justify-center mb-4 transition">
+                <svg className="w-7 h-7 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className="font-semibold text-lg text-slate-800 mb-2">Safety First</h3>
+              <h3 className="font-semibold text-lg text-slate-800 mb-2">Health Timeline</h3>
               <p className="text-slate-600 text-sm">
-                Clear safety information with medical disclaimers on every response.
+                See all your health events in one unified chronological view.
               </p>
             </div>
 
-            {/* Clinics - Teal (Wellness/Care) */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-teal-200 transition group relative">
-              <div className="w-14 h-14 bg-teal-50 group-hover:bg-teal-100 rounded-2xl flex items-center justify-center mb-4 transition">
-                <BuildingStorefrontIcon className="w-7 h-7 text-teal-600" />
+            {/* Clinics - Rose */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:shadow-lg hover:border-rose-200 transition group relative">
+              <div className="w-14 h-14 bg-rose-50 group-hover:bg-rose-100 rounded-2xl flex items-center justify-center mb-4 transition">
+                <BuildingStorefrontIcon className="w-7 h-7 text-rose-600" />
               </div>
               <h3 className="font-semibold text-lg text-slate-800 mb-2">Nearby Clinics</h3>
               <p className="text-slate-600 text-sm">

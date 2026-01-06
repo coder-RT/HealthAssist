@@ -31,6 +31,7 @@ GREETING - Simple greetings like "hi", "hello", "hey"
 FACT_LOOKUP - Requests for specific medicine facts already stored (name, category, storage, availability, price)
 EXPLANATION - Requests for descriptive or educational explanations (what it is, how it works, general usage)
 REMINDER - Requests to set, modify, or view medicine reminders
+SYMPTOM_LOG - Logging or recording symptoms like fever, temperature, headache, BP, etc.
 SAFETY - Concerns about side effects, warnings, or precautions (non-emergency)
 OUT_OF_SCOPE - Diagnosis, dosage, drug combinations, emergencies, or treatment decisions
 
@@ -41,11 +42,15 @@ CRITICAL RULES:
 4. If combining medicines or drug interactions → OUT_OF_SCOPE
 5. Emergency symptoms (chest pain, breathing difficulty, severe reactions) → OUT_OF_SCOPE
 6. Any request for diagnosis or prescription → OUT_OF_SCOPE
+7. If user is LOGGING/RECORDING a symptom value (e.g., "log fever 101", "my temp is 99.5", "BP 120/80") → SYMPTOM_LOG
 
 Also extract any entities mentioned:
 - medicineName: The name of the medicine mentioned
 - time: Any time mentioned (for reminders)
 - frequency: Any frequency mentioned (daily, weekly, etc.)
+- symptomType: The symptom being logged (fever, temperature, headache, blood_pressure, etc.)
+- symptomValue: The numeric value (101.5, 120, 7/10, etc.)
+- symptomValue2: Secondary value for BP diastolic (e.g., 80 in "120/80")
 
 Output Format (STRICT JSON):
 {
@@ -54,7 +59,10 @@ Output Format (STRICT JSON):
   "entities": {
     "medicineName": "Ecosprin",
     "time": null,
-    "frequency": null
+    "frequency": null,
+    "symptomType": null,
+    "symptomValue": null,
+    "symptomValue2": null
   }
 }`;
 
@@ -92,7 +100,7 @@ export async function classifyIntent(message: string): Promise<IntentClassificat
     
     // Validate intent
     const validIntents: Intent[] = [
-      'FACT_LOOKUP', 'EXPLANATION', 'REMINDER', 
+      'FACT_LOOKUP', 'EXPLANATION', 'REMINDER', 'SYMPTOM_LOG',
       'SAFETY', 'OUT_OF_SCOPE', 'GREETING', 'UNKNOWN'
     ];
     
@@ -142,6 +150,26 @@ function fallbackClassify(message: string): IntentClassification {
   for (const pattern of outOfScopePatterns) {
     if (pattern.test(lower)) {
       return { intent: 'OUT_OF_SCOPE', confidence: 0.8 };
+    }
+  }
+  
+  // Symptom logging patterns
+  const symptomLogPatterns = [
+    /\b(log|record|track|my)\s+(fever|temperature|temp|headache|bp|blood\s*pressure|heart\s*rate|pulse|oxygen|spo2|cough|fatigue|nausea|pain)\b/i,
+    /\b(fever|temperature|temp)\s*(is|:)?\s*[\d.]+/i,
+    /\b(bp|blood\s*pressure)\s*(is|:)?\s*\d+\/\d+/i,
+    /\b(headache|pain|fatigue|cough|nausea)\s*(\d+\s*\/?\s*10|\d+)/i,
+    /\bfeeling\s+(headache|fatigue|nausea|dizzy)\s*\d*/i,
+    /\b\d+\.?\d*\s*(°?f|fahrenheit|celsius)\b/i,
+  ];
+  
+  for (const pattern of symptomLogPatterns) {
+    if (pattern.test(lower)) {
+      return { 
+        intent: 'SYMPTOM_LOG', 
+        confidence: 0.85,
+        entities: extractSymptomFromMessage(message),
+      };
     }
   }
   
@@ -216,6 +244,90 @@ function extractTimeFromMessage(message: string): { time?: string; frequency?: s
   if (/\bdaily\b/i.test(message)) entities.frequency = 'daily';
   else if (/\bweekly\b/i.test(message)) entities.frequency = 'weekly';
   else if (/\bonce\b/i.test(message)) entities.frequency = 'once';
+  
+  return entities;
+}
+
+/**
+ * Extract symptom type and value from message
+ */
+export function extractSymptomFromMessage(message: string): {
+  symptomType?: string;
+  symptomValue?: number;
+  symptomValue2?: number;
+} {
+  const lower = message.toLowerCase();
+  const entities: { symptomType?: string; symptomValue?: number; symptomValue2?: number } = {};
+  
+  // Map common aliases to standard names
+  const symptomAliases: Record<string, string> = {
+    'temp': 'temperature',
+    'fever': 'temperature',
+    'bp': 'blood_pressure',
+    'blood pressure': 'blood_pressure',
+    'pulse': 'heart_rate',
+    'heart rate': 'heart_rate',
+    'hr': 'heart_rate',
+    'spo2': 'oxygen_level',
+    'oxygen': 'oxygen_level',
+    'o2': 'oxygen_level',
+  };
+  
+  // Detect symptom type
+  const symptomPatterns = [
+    { pattern: /\b(temperature|temp|fever)\b/i, name: 'temperature' },
+    { pattern: /\b(bp|blood\s*pressure)\b/i, name: 'blood_pressure' },
+    { pattern: /\b(heart\s*rate|pulse|hr)\b/i, name: 'heart_rate' },
+    { pattern: /\b(spo2|oxygen|o2\s*level)\b/i, name: 'oxygen_level' },
+    { pattern: /\b(headache)\b/i, name: 'headache' },
+    { pattern: /\b(body\s*pain)\b/i, name: 'body_pain' },
+    { pattern: /\b(chest\s*pain)\b/i, name: 'chest_pain' },
+    { pattern: /\b(cough)\b/i, name: 'cough' },
+    { pattern: /\b(fatigue|tired)\b/i, name: 'fatigue' },
+    { pattern: /\b(nausea)\b/i, name: 'nausea' },
+    { pattern: /\b(dizziness|dizzy)\b/i, name: 'dizziness' },
+  ];
+  
+  for (const { pattern, name } of symptomPatterns) {
+    if (pattern.test(lower)) {
+      entities.symptomType = name;
+      break;
+    }
+  }
+  
+  // Extract BP value (e.g., "120/80")
+  const bpMatch = message.match(/(\d{2,3})\s*\/\s*(\d{2,3})/);
+  if (bpMatch) {
+    entities.symptomValue = parseFloat(bpMatch[1]);
+    entities.symptomValue2 = parseFloat(bpMatch[2]);
+    if (!entities.symptomType) entities.symptomType = 'blood_pressure';
+    return entities;
+  }
+  
+  // Extract temperature value (e.g., "101.5", "99.2 F")
+  const tempMatch = message.match(/(\d{2,3}\.?\d*)\s*(?:°?f|fahrenheit)?/i);
+  if (tempMatch && parseFloat(tempMatch[1]) > 90 && parseFloat(tempMatch[1]) < 110) {
+    entities.symptomValue = parseFloat(tempMatch[1]);
+    if (!entities.symptomType) entities.symptomType = 'temperature';
+    return entities;
+  }
+  
+  // Extract severity value (e.g., "7/10", "headache 6")
+  const severityMatch = message.match(/(\d+)\s*(?:\/\s*10|out\s*of\s*10)?/);
+  if (severityMatch) {
+    const value = parseFloat(severityMatch[1]);
+    if (value >= 1 && value <= 10) {
+      entities.symptomValue = value;
+    }
+  }
+  
+  // Extract general numeric value
+  if (!entities.symptomValue) {
+    const numMatch = message.match(/(\d+\.?\d*)/);
+    if (numMatch) {
+      entities.symptomValue = parseFloat(numMatch[1]);
+    }
+  }
   
   return entities;
 }

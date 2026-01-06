@@ -22,6 +22,9 @@ import { checkMedIntelConnection } from './services/medicine/medintel-client';
 import whatsappRoutes from './routes/whatsapp';
 import medicineRoutes from './routes/medicine';
 import reminderRoutes from './routes/reminder';
+import symptomRoutes from './routes/symptoms';
+import foodRoutes from './routes/food';
+import reportRoutes from './routes/reports';
 
 // ============================================
 // Express App Setup
@@ -75,6 +78,9 @@ app.get('/health', async (req, res) => {
 app.use('/whatsapp', whatsappRoutes);
 app.use('/api/medicines', medicineRoutes);
 app.use('/api/reminders', reminderRoutes);
+app.use('/api/symptoms', symptomRoutes);
+app.use('/api/food', foodRoutes);
+app.use('/api/reports', reportRoutes);
 
 // 404 handler
 app.use((req, res) => {
