@@ -253,7 +253,24 @@ export default function Home() {
                           : 'hover:bg-slate-50'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        {/* Thumbnail */}
+                        <div className="w-10 h-10 flex-shrink-0 rounded-lg overflow-hidden bg-slate-100">
+                          {medicine.imageUrl ? (
+                            <img 
+                              src={medicine.imageUrl} 
+                              alt={medicine.name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-slate-400">
+                              <BeakerIcon className="w-5 h-5" />
+                            </div>
+                          )}
+                        </div>
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-slate-800 truncate">
                             {medicine.name}
@@ -310,10 +327,27 @@ export default function Home() {
                       : 'border-slate-200 hover:border-blue-300 hover:shadow-lg'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-medium text-slate-800">{medicine.name}</h3>
-                      <p className="text-sm text-slate-500">
+                  <div className="flex items-center gap-4">
+                    {/* Thumbnail */}
+                    <div className="w-14 h-14 flex-shrink-0 rounded-xl overflow-hidden bg-slate-100">
+                      {medicine.imageUrl ? (
+                        <img 
+                          src={medicine.imageUrl} 
+                          alt={medicine.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-slate-400">
+                          <BeakerIcon className="w-7 h-7" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-slate-800 truncate">{medicine.name}</h3>
+                      <p className="text-sm text-slate-500 truncate">
                         {medicine.marketer || medicine.saltComposition || 'Click for details'}
                       </p>
                     </div>
@@ -344,9 +378,31 @@ export default function Home() {
           <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-2xl p-6 border border-blue-200 shadow-lg ring-2 ring-blue-100">
               <div className="flex items-start justify-between mb-6">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-800">{selectedMedicine.name}</h2>
-                  <p className="text-slate-500">{selectedMedicine.marketer || 'Manufacturer not specified'}</p>
+                <div className="flex items-start gap-4">
+                  {/* Medicine Image */}
+                  <div className="w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                    {selectedMedicine.imageUrl ? (
+                      <img 
+                        src={selectedMedicine.imageUrl} 
+                        alt={selectedMedicine.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-400">
+                        <BeakerIcon className="w-10 h-10" />
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-800">{selectedMedicine.name}</h2>
+                    <p className="text-slate-500">{selectedMedicine.marketer || 'Manufacturer not specified'}</p>
+                    {selectedMedicine.price && (
+                      <p className="text-xl font-bold text-blue-600 mt-1">₹{selectedMedicine.price}</p>
+                    )}
+                  </div>
                 </div>
                 <button
                   onClick={() => setSelectedMedicine(null)}
